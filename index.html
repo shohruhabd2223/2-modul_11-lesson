@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - 11-dars: Lug'at (Translator) Loyihasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #ffffff; overflow: hidden; touch-action: pan-y; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-sizing: border-box; text-align: center; overflow-y: auto; position: relative; }
+
+        /* Branding Logo Fixed */
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .pdp-logo-text { display: flex; flex-direction: column; line-height: 0.9; }
+
+        /* Code Block Styles */
+        .code-block { font-family: 'Fira Code', monospace; background-color: #1e1e1e; color: #d4d4d4; padding: 1.5rem; border-radius: 1rem; text-align: left; position: relative; width: 100%; max-width: 700px; margin: 1rem 0; font-size: 1rem; border: 1px solid #333; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 4px; z-index: 10;}
+        .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* Syntax Highlighting */
+        .syntax-k { color: #569cd6; font-weight: bold; } /* keyword */
+        .syntax-f { color: #dcdcaa; } /* function */
+        .syntax-s { color: #ce9178; } /* string */
+        .syntax-c { color: #6a9955; font-style: italic; } /* comment */
+        .syntax-n { color: #b5cea8; } /* number */
+        .syntax-mod { color: #4ec9b0; } /* Modules */
+
+        /* Custom Animations for Dictionary */
+        .swap-anim-container { position: relative; height: 120px; width: 300px; margin: 20px auto; }
+        .dict-key, .dict-value { position: absolute; width: 120px; padding: 10px; border-radius: 8px; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: all 1.5s ease-in-out; }
+        .dict-key { background: #3b82f6; color: white; left: 0; top: 30px; }
+        .dict-value { background: #10b981; color: white; right: 0; top: 30px; }
+
+        .swap-active .dict-key { left: 180px; background: #10b981; }
+        .swap-active .dict-value { right: 180px; background: #3b82f6; }
+        .swap-arrow { position: absolute; top: 40px; left: 135px; color: #94a3b8; transition: transform 1.5s ease-in-out; }
+        .swap-active .swap-arrow { transform: rotate(180deg); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #00D1D1; border-radius: 10px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- Fixed Logo -->
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle">
+            <div class="pdp-logo-icon">
+                <span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span>
+            </div>
+        </div>
+        <div class="pdp-logo-text">
+            <span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span>
+            <span class="text-pdp-cyan font-bold text-sm tracking-tight">Junior</span>
+        </div>
+    </div>
+
+    <!-- Header Controls -->
+    <header class="h-[80px] w-full flex items-center justify-end px-6 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100">
+        <div class="flex gap-4 items-center">
+            <button onclick="prevSlide()" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[70px] text-center">1 / 12</span>
+            <button onclick="nextSlide()" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-lg flex items-center justify-center transition-all active:scale-90">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Intro -->
+            <div class="slide">
+                <div class="space-y-4">
+                    <span class="px-4 py-1 bg-cyan-50 text-pdp-cyan rounded-full text-xs font-bold border border-cyan-100 uppercase tracking-widest">Dars 11</span>
+                    <h1 class="text-6xl md:text-8xl font-black text-pdp-dark leading-tight tracking-tighter">Translator</h1>
+                    <h2 class="text-3xl font-bold text-gray-500">(Lug'at loyihasi)</h2>
+                </div>
+                <div class="mt-12 flex gap-6 items-center justify-center relative">
+                    <div class="absolute inset-0 bg-blue-400/20 blur-3xl rounded-full"></div>
+                    <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 text-4xl shadow-lg z-10"><i class="fas fa-language"></i></div>
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-xl z-10"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 text-4xl shadow-lg z-10"><i class="fas fa-book"></i></div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Loyiha bilan tanishuv -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-4xl font-black text-pdp-dark mb-4">Bugun nima yozamiz?</h2>
+                <p class="text-gray-600 mb-10 max-w-3xl text-xl">Biz faqatgina kod emas, balki Haqiqiy Dastur tuzamiz. U 3 ta asosiy bo'lakdan iborat bo'ladi:</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl">
+                    <div class="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-blue-500 transform transition hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-500 text-2xl mb-4"><i class="fas fa-database"></i></div>
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">1. Baza (sozlar.py)</h3>
+                        <p class="text-sm text-gray-500">Ichida minglab so'zlar jamlangan lug'at (Dictionary) bo'ladi.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-pink-500 transform transition hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center text-pink-500 text-2xl mb-4"><i class="fas fa-paint-roller"></i></div>
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">2. Ranglar (color.py)</h3>
+                        <p class="text-sm text-gray-500">Xatolar qizil, to'g'ri javoblar yashil rangda chiqishi uchun dizayn bo'limi.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-pdp-cyan transform transition hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-cyan-100 rounded-full flex items-center justify-center text-pdp-cyan text-2xl mb-4"><i class="fas fa-cogs"></i></div>
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">3. Dvigatel (lugat.py)</h3>
+                        <p class="text-sm text-gray-500">Foydalanuvchi bilan ishlaydigan va mantiqiy jarayonlar bajariladigan asosiy fayl.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Modullar va Import tushunchasi (YANGI QO'SHILDI) -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-4xl md:text-5xl font-black text-pdp-cyan mb-6">Nega 3 ta alohida fayl qildik?</h2>
+                <p class="text-gray-300 mb-10 max-w-3xl text-xl">Tasavvur qiling, mashina faqat bitta butun temir bo'lagidan yasalmaydi. Uning matori, g'ildiraklari va elektronikasi alohida yasalib, keyin birlashtiriladi. Dasturlashda bu <b>Modullar (Modules)</b> deyiladi!</p>
+
+                <div class="flex flex-col md:flex-row gap-6 items-center justify-center w-full max-w-5xl mb-12">
+                    <div class="bg-blue-900/40 p-6 rounded-2xl border border-blue-500 text-center w-48 relative shadow-lg shadow-blue-500/20">
+                        <i class="fas fa-database text-4xl text-blue-400 mb-3"></i>
+                        <h4 class="font-bold text-blue-300 font-mono text-sm">sozlar.py</h4>
+                    </div>
+                    <i class="fas fa-plus text-3xl text-gray-500 animate-pulse"></i>
+                    <div class="bg-pink-900/40 p-6 rounded-2xl border border-pink-500 text-center w-48 relative shadow-lg shadow-pink-500/20">
+                        <i class="fas fa-paint-roller text-4xl text-pink-400 mb-3"></i>
+                        <h4 class="font-bold text-pink-300 font-mono text-sm">color.py</h4>
+                    </div>
+                    <div class="flex flex-col items-center mx-4">
+                        <span class="bg-yellow-500 text-black text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-widest mb-2 z-10">import</span>
+                        <i class="fas fa-arrow-right text-4xl text-pdp-cyan"></i>
+                    </div>
+                    <div class="bg-cyan-900/40 p-6 rounded-2xl border-2 border-pdp-cyan text-center w-56 transform scale-110 shadow-[0_0_30px_rgba(0,209,209,0.3)]">
+                        <i class="fas fa-cogs text-5xl text-pdp-cyan mb-3"></i>
+                        <h4 class="font-bold text-pdp-cyan font-mono text-sm">lugat.py (Asosiy)</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white/10 p-8 rounded-3xl border border-white/20 max-w-4xl text-left w-full shadow-2xl backdrop-blur-sm">
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-6"><i class="fas fa-star text-yellow-500 mr-2"></i> Modullarning afzalliklari:</h3>
+                    <ul class="space-y-4 text-base text-gray-200">
+                        <li class="flex items-start"><i class="fas fa-check-circle text-green-400 mt-1 mr-3 text-xl"></i> <div><b>Tartib (Clean Code):</b> Ming qatorli bitta chalkash fayldan ko'ra, 3 ta aniq maqsadli kichik faylni o'qish va xatosini topish yuz barobar oson!</div></li>
+                        <li class="flex items-start"><i class="fas fa-check-circle text-green-400 mt-1 mr-3 text-xl"></i> <div><b>Qayta foydalanish (Reusability):</b> Masalan, <code>color.py</code> faylini yasab oldik. Endi uni kelajakdagi boshqa istalgan loyihamizga qo'shib ishlataveramiz.</div></li>
+                        <li class="flex items-start"><i class="fas fa-magic text-purple-400 mt-1 mr-3 text-xl"></i> <div><b>Sehrli so'z - `import`:</b> Boshqa fayldagi kerakli kodni chaqirib olish uchun ishlatiladi: <br><code class="bg-black/50 text-cyan-300 px-3 py-1 rounded mt-2 inline-block font-mono text-sm">from sozlar import uzbekcha_inglizcha</code></div></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 4: Step 1 - Baza yaratish -->
+            <div class="slide bg-slate-900 text-white">
+                <span class="px-4 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-bold border border-blue-500/30 uppercase tracking-widest mb-4">1-QADAM</span>
+                <h2 class="text-4xl font-black text-white mb-6">So'zlar bazasini tuzamiz</h2>
+
+                <p class="text-gray-400 mb-8 max-w-3xl">Bizda "O'zbekchadan Inglizchaga" lug'at bor deylik. Ammo foydalanuvchi inglizcha so'z kiritib o'zbekchasini izlasa-chi? Yana boshqatdan lug'at yozib chiqamizmi? <b class="text-red-400">Yo'q! Dastur o'zi og'irib oladi.</b></p>
+
+                <!-- Animated Dictionary Reversal Concept -->
+                <div class="bg-white/5 border border-white/10 rounded-2xl p-8 mb-6 shadow-2xl relative overflow-hidden" onmouseenter="document.getElementById('swap-container').classList.add('swap-active')" onmouseleave="document.getElementById('swap-container').classList.remove('swap-active')">
+                    <p class="text-center text-xs text-gray-500 mb-4 uppercase tracking-widest font-bold"><i class="fas fa-mouse-pointer mr-2"></i>Sichqonchani shu yerga olib keling (Hover)</p>
+
+                    <div id="swap-container" class="swap-anim-container">
+                        <div class="dict-key shadow-lg shadow-blue-500/20">"olma"</div>
+                        <i class="fas fa-exchange-alt swap-arrow text-3xl"></i>
+                        <div class="dict-value shadow-lg shadow-green-500/20">"apple"</div>
+                    </div>
+
+                    <div class="mt-4 bg-black/50 p-4 rounded-xl font-mono text-xs text-left border border-gray-700">
+                        <span class="text-gray-500"># Sehrli kod: Qiymat va Kalitning o'rnini almashtiramiz</span><br>
+                        <span class="text-blue-300">inglizcha_uzbekcha</span> = {<span class="text-green-400">qiymat</span>: <span class="text-yellow-400">kalit</span> <span class="syntax-k">for</span> <span class="text-yellow-400">kalit</span>, <span class="text-green-400">qiymat</span> <span class="syntax-k">in</span> uzbekcha_inglizcha.items()}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Step 2 - Ranglar qo'shish -->
+            <div class="slide bg-white">
+                <span class="px-4 py-1 bg-pink-500/10 text-pink-500 rounded-full text-xs font-bold border border-pink-500/20 uppercase tracking-widest mb-4">2-QADAM</span>
+                <h2 class="text-4xl font-black text-gray-800 mb-6">Qop-qora terminaldan zerikdingizmi?</h2>
+                <p class="text-gray-600 mb-10 max-w-3xl text-lg"><b>Colorama</b> kutubxonasi yordamida matnlarni rangli qilamiz. Natija to'g'ri bo'lsa yashil, xato bo'lsa qizil yonadi!</p>
+
+                <div class="flex flex-col md:flex-row gap-8 w-full max-w-5xl justify-center items-stretch">
+
+                    <!-- Color Concept -->
+                    <div class="w-full md:w-1/2 flex flex-col gap-4">
+                        <div class="bg-gray-900 rounded-2xl p-4 flex items-center justify-between shadow-lg border-l-8 border-green-500 transform hover:scale-105 transition">
+                            <div class="flex flex-col text-left">
+                                <span class="text-gray-400 text-xs font-mono mb-1">print_success("Tarjima qilindi")</span>
+                                <span class="text-green-400 font-bold"><i class="fas fa-check-circle mr-2"></i>Tarjima qilindi</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 rounded-2xl p-4 flex items-center justify-between shadow-lg border-l-8 border-red-500 transform hover:scale-105 transition">
+                            <div class="flex flex-col text-left">
+                                <span class="text-gray-400 text-xs font-mono mb-1">print_error("Xato yuz berdi")</span>
+                                <span class="text-red-400 font-bold"><i class="fas fa-times-circle mr-2"></i>Xato yuz berdi</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900 rounded-2xl p-4 flex items-center justify-between shadow-lg border-l-8 border-yellow-500 transform hover:scale-105 transition">
+                            <div class="flex flex-col text-left">
+                                <span class="text-gray-400 text-xs font-mono mb-1">print_warning("Dasturga xush kelibsiz")</span>
+                                <span class="text-yellow-400 font-bold"><i class="fas fa-exclamation-triangle mr-2"></i>Dasturga xush kelibsiz</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Snippet -->
+                    <div class="code-block !m-0 !w-full md:!w-1/2 !text-xs shadow-2xl">
+                        <span class="syntax-k">from</span> <span class="syntax-mod">colorama</span> <span class="syntax-k">import</span> Fore<br><br>
+                        <span class="syntax-k">def</span> <span class="syntax-f">print_success</span>(message):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-f">print</span>(Fore.GREEN + message + Fore.RESET)<br><br>
+                        <span class="syntax-k">def</span> <span class="syntax-f">print_error</span>(message):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="syntax-f">print</span>(Fore.RED + message + Fore.RESET)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Step 3 - Asosiy Dastur (Menyu) -->
+            <div class="slide bg-slate-50">
+                <span class="px-4 py-1 bg-cyan-500/10 text-pdp-cyan rounded-full text-xs font-bold border border-cyan-500/20 uppercase tracking-widest mb-4">3-QADAM</span>
+                <h2 class="text-4xl font-black text-gray-800 mb-6">Dastur Menyusi va Tsikl</h2>
+                <p class="text-gray-600 mb-8 max-w-3xl text-lg">Dastur bitta so'zni tarjima qilib o'chib qolmasligi uchun uni <b>while True</b> (Cheksiz tsikl) ichiga solamiz.</p>
+
+                <!-- Phone Mockup for Menu -->
+                <div class="w-72 h-[450px] bg-gray-900 rounded-[3rem] border-8 border-gray-800 p-6 relative shadow-2xl overflow-hidden flex flex-col justify-start text-left font-mono text-sm mx-auto">
+                    <!-- Notch -->
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-gray-800 rounded-b-xl"></div>
+
+                    <div class="mt-8 text-yellow-400 mb-4 font-bold">O'zbekcha-inglizcha lug'at tarjimon dasturiga xush kelibsiz!!</div>
+
+                    <div class="text-white space-y-2 mb-4 opacity-80">
+                        <div><span class="text-blue-400">1</span> -> o'zbekcha</div>
+                        <div><span class="text-blue-400">2</span> -> inglizcha</div>
+                    </div>
+
+                    <div class="text-green-400 flex items-center mb-6">
+                        <span class="mr-2">Qaysi tilni tanlaysiz:</span> <span class="animate-pulse bg-white/20 w-2 h-4 block"></span>
+                    </div>
+
+                    <div class="text-gray-500 text-[10px] mt-auto text-center">Foydalanuvchi doimiy ravishda tanlov amalga oshirishi mumkin</div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Xatolarni oldini olish -->
+            <div class="slide bg-slate-900 text-white">
+                <h2 class="text-4xl font-black text-pdp-cyan mb-6">Xatolarni (Error) oldini olish!</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl items-center mt-6">
+
+                    <div class="bg-red-500/10 border-l-4 border-red-500 p-6 rounded-xl text-left">
+                        <h3 class="text-xl font-bold text-red-400 mb-2"><i class="fas fa-bomb mr-2"></i> Xavfli usul</h3>
+                        <p class="text-sm text-gray-300 mb-4">Agar foydalanuvchi lug'atda yo'q so'zni yozsa, dastur <b>KeyError</b> berib qotib (qulab) tushadi.</p>
+                        <code class="bg-black/50 p-2 rounded text-red-300 text-sm block">tarjima = lugat["ajdarho"]  <span class="text-red-500 font-bold"><-- ERROR!</span></code>
+                    </div>
+
+                    <div class="bg-green-500/10 border-l-4 border-green-500 p-6 rounded-xl text-left">
+                        <h3 class="text-xl font-bold text-green-400 mb-2"><i class="fas fa-shield-alt mr-2"></i> Xavfsiz usul (.get)</h3>
+                        <p class="text-sm text-gray-300 mb-4">`.get()` metodini ishlatsak, agar so'z bazada bo'lmasa dastur qotmaydi, shunchaki biz bergan javobni qaytaradi.</p>
+                        <code class="bg-black/50 p-2 rounded text-green-300 text-sm block">lugat.get("ajdarho", "Topilmadi")  <span class="text-green-500 font-bold"><-- ZO'R!</span></code>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Slide 7: Let's Build it! -->
+            <div class="slide bg-blue-50">
+                <div class="max-w-4xl w-full bg-white p-10 rounded-3xl border-b-8 border-blue-500 shadow-xl text-center">
+                    <div class="w-24 h-24 mx-auto bg-blue-100 rounded-full flex items-center justify-center text-blue-500 text-5xl mb-6 shadow-inner"><i class="fas fa-laptop-code"></i></div>
+                    <h2 class="text-4xl font-black text-pdp-dark mb-4">Kod yozish vaqti keldi!</h2>
+                    <p class="text-gray-600 mb-8 text-xl">Biz hozir darsda birgalikda kichik lug'at yaratamiz.</p>
+
+                    <div class="bg-gray-50 border border-gray-200 p-6 rounded-2xl text-left space-y-4">
+                        <h3 class="font-bold text-gray-800 text-lg border-b pb-2"><i class="fas fa-tasks text-blue-500 mr-2"></i> Darsdagi mashq:</h3>
+                        <ul class="space-y-3 text-gray-600">
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3"></i> O'zingiz qiziqqan mavzuda kichik lug'at tuzing (Masalan: IT atamalar yoki O'yin qurollari).</li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3"></i> Qidiruv tizimi faqat <b>inglizchadan-o'zbekchaga</b> bo'lsin.</li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3"></i> Agar so'z topilmasa <i>"Afsuski bu so'z bizda yo'q"</i> degan yozuv chiqsin (.get orqali).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Asosiy Uyga Vazifa -->
+            <div class="slide bg-slate-50 !items-start !justify-start">
+                <div class="max-w-5xl w-full mx-auto p-12 pt-16 relative">
+                    <div class="flex items-center gap-4 mb-8 border-b-2 border-gray-200 pb-4">
+                        <div class="w-12 h-12 bg-pdp-dark rounded-xl flex items-center justify-center"><i class="fas fa-home text-2xl text-white"></i></div>
+                        <h2 class="text-5xl font-black text-pdp-dark tracking-tighter">Asosiy Vazifa (Uyga vazifa)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+                        <!-- Card 1 -->
+                        <div class="bg-white p-8 rounded-3xl border border-gray-200 shadow-md relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-150"></div>
+                            <i class="fas fa-globe-americas text-5xl text-blue-500 mb-6 relative z-10"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4 relative z-10">Davlat va Poytaxt</h3>
+                            <p class="text-gray-600 text-sm mb-4 relative z-10">Bugungi o'tilgan dars asosida yangi lug'at loyihasini yarating. Lekin bu safar so'zlar emas, <b>Davlatlar va ularning poytaxtlari</b> bo'lsin.</p>
+                            <ul class="text-sm text-gray-500 space-y-2 relative z-10 list-disc pl-4">
+                                <li>Kamida 20 ta davlat bazasi bo'lishi shart.</li>
+                                <li>Davlat kiritilsa poytaxti, poytaxt kiritilsa davlati chiqsin.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white p-8 rounded-3xl border border-gray-200 shadow-md relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -mr-8 -mt-8 z-0 transition-transform group-hover:scale-150"></div>
+                            <i class="fas fa-palette text-5xl text-green-500 mb-6 relative z-10"></i>
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4 relative z-10">To'liq Dizayn (Colorama)</h3>
+                            <p class="text-gray-600 text-sm mb-4 relative z-10">Dasturingiz quruq oq-qora bo'lmasin. Unga jilo bering!</p>
+                            <ul class="text-sm text-gray-500 space-y-2 relative z-10 list-disc pl-4">
+                                <li>Dastur menyusi Moviy (BLUE) rangda bo'lsin.</li>
+                                <li>Topilgan javoblar Yashil (GREEN) rangda.</li>
+                                <li>"Topilmadi" kabi xatolar Qizil (RED) rangda.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Extra Homework -->
+            <div class="slide bg-purple-50 !items-start !justify-start">
+                <div class="max-w-5xl w-full mx-auto p-12 pt-16 relative">
+                    <div class="flex items-center gap-4 mb-8 border-b-2 border-purple-200 pb-4">
+                        <div class="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center"><i class="fas fa-star text-2xl text-white"></i></div>
+                        <h2 class="text-5xl font-black text-purple-900 tracking-tighter">Extra Homework</h2>
+                        <span class="bg-yellow-400 text-black px-3 py-1 rounded text-xs font-bold uppercase ml-4 animate-pulse">Pro</span>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-8 shadow-xl border border-purple-100 text-left relative overflow-hidden flex flex-col md:flex-row gap-8 items-center">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+                        <div class="w-full md:w-1/3 flex justify-center">
+                            <div class="w-48 h-48 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 text-7xl shadow-inner border-8 border-purple-50">
+                                <i class="fas fa-plus-circle animate-pulse"></i>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-2/3 space-y-4">
+                            <h3 class="text-3xl font-bold text-gray-800">"So'z Qo'shish" funksiyasi!</h3>
+                            <p class="text-gray-600 text-lg">Hozirgi dasturimizda so'z topilmasa "Topilmadi" deb qaytaradi. Buni rivojlantiramiz!</p>
+
+                            <div class="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                                <ul class="space-y-3 text-sm text-gray-700">
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-purple-500 mt-1 mr-3"></i> Dastur menyusiga <b>"5 -> Yangi so'z qo'shish"</b> tugmasini qo'shing.</li>
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-purple-500 mt-1 mr-3"></i> Agar foydalanuvchi shuni tanlasa, undan avval "O'zbekcha" so'zni, keyin "Inglizcha" tarjimasini so'rasin.</li>
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-purple-500 mt-1 mr-3"></i> Kiritilgan yangi ma'lumotlarni bizning lug'atimiz (Baza) ga saqlab qo'ysin (<code>lugat["olma"] = "apple"</code> shaklida). Shundan so'ng u so'zni ham ishlata oladigan bo'laylik.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Final -->
+            <div class="slide">
+                <div class="w-32 h-32 bg-pdp-cyan rounded-full flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(0,209,209,0.5)] animate-pulse">
+                    <i class="fas fa-check-double text-5xl text-white"></i>
+                </div>
+                <h1 class="text-6xl font-black text-pdp-dark mb-6">Barakalla!</h1>
+                <p class="text-xl text-gray-500 max-w-lg leading-relaxed mb-10 mt-4">
+                    Bugun biz quruq kod yozishdan haqiqiy dastur (Application) tuzishga o'tdik. Kutubxonalar (<code class="bg-gray-100 px-2 rounded">colorama</code>) va Xavfsiz funksiyalar (<code class="bg-gray-100 px-2 rounded">.get</code>) ishlatishni o'rgandik.
+                </p>
+                <div class="flex gap-4">
+                    <button onclick="currentSlide=0; update()" class="bg-pdp-dark text-white px-10 py-4 rounded-full font-bold shadow-lg hover:bg-slate-800 transition-all active:scale-95">
+                        BOSHIGA QAYTISH
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let currentSlide = 0;
+        const wrapper = document.getElementById('slidesWrapper');
+        const counter = document.getElementById('slide-counter');
+        const total = document.querySelectorAll('.slide').length;
+
+        function update() {
+            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            counter.innerText = `${currentSlide + 1} / ${total}`;
+        }
+
+        function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+        function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+        function copyCode(button) {
+            const codeBlock = button.parentElement;
+            const clone = codeBlock.cloneNode(true);
+            const btnInClone = clone.querySelector('button');
+            if(btnInClone) btnInClone.remove();
+
+            let codeText = clone.innerHTML
+                .replace(/<br\s*[\/]?>/gi, "\n")
+                .replace(/&nbsp;/g, " ")
+                .replace(/<[^>]*>?/gm, '');
+
+            const textArea = document.createElement("textarea");
+            textArea.value = codeText.trim();
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                button.innerHTML = '<i class="fas fa-check"></i> Nusxalandi!';
+                button.classList.add('bg-green-500', 'border-green-600');
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                    button.classList.remove('bg-green-500', 'border-green-600');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        const touchArea = document.getElementById('touchArea');
+        touchArea.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+        touchArea.addEventListener('touchend', e => {
+            let touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) nextSlide();
+            if (touchEndX - touchStartX > 50) prevSlide();
+        });
+
+        update();
+    </script>
+</body>
+</html>
